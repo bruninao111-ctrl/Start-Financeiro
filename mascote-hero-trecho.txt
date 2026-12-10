@@ -1,0 +1,93 @@
+=====================================================================
+MASCOTE (ARARA) ATRÁS DO TÍTULO - 3 PASSOS
+=====================================================================
+
+PASSO 1 - A IMAGEM
+Coloque o arquivo  mascote-arara.webp  na MESMA PASTA do seu HTML.
+(é a arara já sem o fundo branco, com 92 KB)
+
+
+PASSO 2 - O CSS
+Cole o bloco abaixo ANTES da tag  </style>  (a que fecha o CSS do site,
+no <head>). Pode colar logo depois da última regra de @media.
+
+---------------------------- COPIAR DAQUI ----------------------------
+    /* ===== Mascote integrado ao início (atrás do título) ===== */
+    .hero-copy { position: relative; z-index: 2; }
+    .hero-visual { z-index: 2; }
+    .hero-copy h1, .hero-copy > p { text-shadow: 0 2px 24px rgba(8, 11, 20, .8); }
+    .hero-mascot {
+      position: absolute; z-index: 1; top: 50%; left: 52%;
+      height: 96%; aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hero-mascot::before {
+      content: ""; position: absolute; inset: 6% 8% 14%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(86, 228, 250, .2), rgba(99, 134, 255, .11) 45%, transparent 70%);
+      filter: blur(36px);
+    }
+    .hero-mascot img {
+      position: relative; display: block; width: 100%; height: 100%; object-fit: contain;
+      opacity: .96;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 97%), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 97%), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-composite: intersect;
+      animation: mascotFloat 7s ease-in-out infinite;
+    }
+    @keyframes mascotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @media (max-width: 1050px) { .hero-mascot { left: 50%; height: 84%; } }
+    @media (max-width: 760px) {
+      .hero-mascot { left: auto; right: -16%; top: 18px; height: auto; width: 84%; transform: none; opacity: .3; }
+    }
+---------------------------- ATÉ AQUI --------------------------------
+
+
+PASSO 3 - O HTML
+Cole a linha abaixo LOGO DEPOIS desta linha do seu código:
+
+    <section class="hero shell" id="inicio">
+
+---------------------------- COPIAR DAQUI ----------------------------
+      <div class="hero-mascot" aria-hidden="true"><img src="mascote-arara.webp" alt="" width="760" height="760" decoding="async" onerror="this.parentNode.style.display='none'"></div>
+---------------------------- ATÉ AQUI --------------------------------
+
+Ou seja, vai ficar assim:
+
+    <section class="hero shell" id="inicio">
+      <div class="hero-mascot" aria-hidden="true"><img src="mascote-arara.webp" ...></div>
+      <div class="hero-copy">
+        ...
+
+
+=====================================================================
+AJUSTES RÁPIDOS (no CSS do passo 2, regra .hero-mascot)
+=====================================================================
+- Mover para a esquerda/direita:  left: 52%;   (menor = esquerda)
+- Aumentar/diminuir:              height: 96%; (ex.: 110% ou 85%)
+- Mais apagada:                   troque opacity: .96 por .8
+- Sem flutuar:                    apague a linha  animation: mascotFloat ...
+
+
+=====================================================================
+ATENÇÃO - TOPO DUPLICADO NO SEU HTML
+=====================================================================
+No arquivo "index com ia e janelas atualizado.html" o topo do site
+aparece DUAS vezes (menu + início repetidos). É por isso que, no seu
+print, o menu "Início Planejamento Educação..." aparece de novo
+embaixo do título.
+
+Como arrumar: no meio do arquivo existem estas linhas:
+
+    </style>  </style>          <- apague uma das duas tags </style>
+
+e, depois do primeiro  </section>  do início, aparece de novo:
+
+    </head>
+    <body>
+      <header class="topbar"> ...
+
+Apague tudo desde o PRIMEIRO  <header class="topbar">  até o  </section>
+do primeiro início, e as linhas  </head>  e  <body>  repetidas, deixando
+só a segunda cópia. Se preferir, me peça que eu faço só essa correção.
+=====================================================================
