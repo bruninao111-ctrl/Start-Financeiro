@@ -10,6 +10,52 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    .sidebar-insta-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid rgba(112, 132, 206, .15);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(40, 45, 80, .36), rgba(17, 23, 36, .44));
+  text-align: center;
+}
+
+.sidebar-insta-card h4 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sidebar-insta-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 700;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.sidebar-insta-link:hover {
+  transform: translateY(-2px);
+  opacity: .9;
+}
+
+.insta-icon-box {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #f472b6;
+  background: rgba(244, 114, 182, .13);
+  border: 1px solid rgba(244, 114, 182, .22);
+}
+
+.sidebar-insta-link:hover .insta-handle {
+  text-decoration: underline;
+}
     :root {
       color-scheme: dark;
       --bg: #080b14;
@@ -477,7 +523,25 @@
             <span class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.7c.8.6 1 1.1 1 2.3h6c0-1.2.2-1.7 1-2.3A7 7 0 0 0 12 2Z"/></svg></span>
             <strong>Uma dica pra você</strong><p>Guardar um pouquinho com frequência vale mais do que esperar sobrar muito.</p><a href="#educacao">Descobrir mais →</a>
           </div>
-        </div>
+        <div class="sidebar-insta-card">
+  <h4>Conheça mais sobre nós</h4>
+
+  <a
+    href="https://www.instagram.com/start.financeiro_/"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="sidebar-insta-link"
+  >
+    <span class="insta-icon-box" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+      </svg>
+    </span>
+    <span class="insta-handle">@start.financeiro_</span>
+  </a>
+</div>
       </aside>
 
       <div class="main-content">
@@ -536,7 +600,7 @@
               <div class="form-grid">
                 <div class="field"><label for="profileName">Como podemos te chamar?</label><input id="profileName" name="name" type="text" placeholder="Seu nome" autocomplete="given-name" required></div>
                 <div class="field"><label for="profileAge">Sua idade</label><input id="profileAge" name="age" type="number" min="14" max="120" placeholder="Ex.: 19"></div>
-                <div class="field"><label for="profileIncome">Renda mensal bruta (R$)</label><input id="profileIncome" name="income" type="number" min="0" step="0.01" placeholder="Ex.: 1500" required></div>
+                <div class="field"><label for="profileIncome">Renda mensal  (R$)</label><input id="profileIncome" name="income" type="number" min="0" step="0.01" placeholder="Ex.: 1500" required></div>
                 <div class="field"><label for="profileSource">Principal fonte de renda</label><select id="profileSource" name="source"><option>Salário</option><option>Estágio ou jovem aprendiz</option><option>Trabalho autônomo</option><option>Mesada ou apoio familiar</option><option>Mais de uma fonte</option><option>Outra fonte</option></select></div>
                 <div class="field"><label for="profileFixed">Despesas fixas essenciais (R$)</label><input id="profileFixed" name="fixed" type="number" min="0" step="0.01" placeholder="Moradia, contas, transporte"></div>
                 <div class="field"><label for="profileVariable">Despesas variáveis essenciais (R$)</label><input id="profileVariable" name="variable" type="number" min="0" step="0.01" placeholder="Alimentação, saúde"></div>
