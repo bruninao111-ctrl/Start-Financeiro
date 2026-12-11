@@ -10,6 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* Instagram oculto em telas maiores */
+.mobile-insta-card {
+  display: none;
+}
+
+/* Instagram visível em celulares */
+@media (max-width: 760px) {
+  .mobile-insta-card {
+    display: block;
+    margin: 0 0 18px;
+  }
+}
     .sidebar-insta-card {
   margin-top: 12px;
   padding: 14px;
@@ -545,7 +557,32 @@
       </aside>
 
       <div class="main-content">
-        <section id="painel">
+
+  <div class="sidebar-insta-card mobile-insta-card">
+    <h4>Conheça mais sobre nós</h4>
+
+    <a
+      href="https://www.instagram.com/start.financeiro_/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="sidebar-insta-link"
+    >
+      <span class="insta-icon-box" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </span>
+
+      <span class="insta-handle">@start.financeiro_</span>
+    </a>
+  </div>
+
+  <section id="painel">
+    
           <div class="section-heading">
             <div><span class="eyebrow">Seu dinheiro em foco</span><h2>Visão geral</h2><p>Acompanhe sua jornada, um passo de cada vez.</p></div>
             <select class="date-select" aria-label="Período do painel"><option>Este mês</option><option>Últimos 3 meses</option><option>Este ano</option></select>
