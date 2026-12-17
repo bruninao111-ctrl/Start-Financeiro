@@ -769,7 +769,7 @@
         </section>
 
         <section class="goals-section" id="metas">
-          <div class="section-heading"><div><span class="eyebrow">Pequenos passos, grandes planos</span><h2>Meus próximos objetivos</h2><p>Seu futuro ganha forma a cada passo que você dá.</p></div><button class="button button-quiet" id="addGoalButton" type="button">＋ Nova meta</button></div>
+          <div class="section-heading"><div><span class="eyebrow">Pequenos passos, grandes planos</span><h2>Meus próximos objetivos</h2><p>Seu futuro ganha forma a cada passo que você dá.</p></div><button class="button button-quiet" id="addGoalButton" type="button">＋ Criar meta</button>
           <div class="goal-grid" id="goalGrid"></div>
         </section>
 
@@ -831,11 +831,8 @@
     const defaults = {
       name: "Alex Silva", age: 19, income: 4200, source: "Salário",
       fixed: 1350, variable: 680, goal: "Montar minha reserva de emergência",
-      goals: [
-        { name: "Reserva de emergência", saved: 1800, target: 5000, tone: "#64e6ac", icon: "shield", months: 8 },
-        { name: "Meu próximo computador", saved: 1350, target: 4000, tone: "#6386ff", icon: "laptop", months: 7 },
-        { name: "Uma viagem especial", saved: 720, target: 2500, tone: "#ffbd75", icon: "plane", months: 6 }
-      ]
+      goals: []
+
     };
     const storeKey = "startFinanceiro.profile.v1";
     let profile = loadProfile();
@@ -850,7 +847,21 @@
     function loadProfile() {
       try {
         const saved = JSON.parse(localStorage.getItem(storeKey) || "null");
-        return { ...defaults, ...(saved || {}), goals: saved && Array.isArray(saved.goals) ? saved.goals : defaults.goals };
+       
+const fixedGoals = [
+  "Reserva de emergência",
+  "Meu próximo computador",
+  "Uma viagem especial"
+];
+
+return {
+  ...defaults,
+  ...(saved || {}),
+  goals: saved && Array.isArray(saved.goals)
+    ? saved.goals.filter(goal => !fixedGoals.includes(goal.name))
+    : []
+};
+
       } catch (error) {
         console.warn("Não foi possível carregar o perfil salvo.", error);
         return { ...defaults, goals: defaults.goals.map(goal => ({ ...goal })) };
@@ -876,8 +887,15 @@
     }
     const spendBreakdown = document.getElementById("spendBreakdown");
     const allocationList = document.getElementById("allocationList");
-    function render() {
-      const plan = getPlan();
+   
+function render() {
+  const plan = getPlan();
+
+  const activityAmounts = document.querySelectorAll(".activity-list .activity-amount");
+  activityAmounts[0].textContent = `+ ${money(plan.income)}`;
+  activityAmounts[1].textContent = `− ${money(plan.fixed)}`;
+  activityAmounts[2].textContent = `− ${money(plan.variable)}`;
+
       const fullName = (profile.name || "Seu perfil").trim();
       const initials = fullName.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
       document.getElementById("sideName").textContent = fullName;
@@ -916,18 +934,141 @@
       renderGoals();
     }
     function renderGoals() {
-      const grid = document.getElementById("goalGrid");
-      grid.innerHTML = profile.goals.map((goal, index) => {
-        const progress = goal.target > 0 ? clamp(goal.saved / goal.target * 100, 0, 100) : 0;
-        const remaining = Math.max(0, goal.target - goal.saved);
-        const monthly = getPlan().saving;
-        const months = monthly > 0 ? Math.ceil(remaining / monthly) : null;
-        const estimate = remaining === 0 ? "Objetivo alcançado!" : months ? `Em cerca de ${months} ${months === 1 ? "mês" : "meses"}` : "Defina quanto guardar";
-        const symbol = icons[goal.icon] || icons.star;
-        return `<article class="panel goal-card" style="--tone:${goal.tone || "#ad8cff"}"><div class="goal-top"><span class="goal-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${symbol}</svg></span><button class="tiny-add" type="button" data-goal="${index}">＋ Registrar valor</button></div><h3>${escapeHtml(goal.name)}</h3><p>Um passo mais perto do que você quer.</p><div class="progress-track"><span style="--width:${progress}%;--dot:${goal.tone || "#ad8cff"}"></span></div><div class="goal-numbers"><span>${money(goal.saved)} guardados</span><strong>${Math.round(progress)}%</strong></div><div class="goal-foot"><span>Faltam <strong>${money(remaining)}</strong></span><span>${estimate}</span></div></article>`;
-      }).join("");
-      grid.querySelectorAll("[data-goal]").forEach(button => button.addEventListener("click", () => addToGoal(Number(button.dataset.goal))));
-    }
+        const grid = document.getElementById("goalGrid");
+
+  if (!profile.goals.length) {
+    grid.innerHTML = `
+      <article class="panel goal-card" style="text-align:center;grid-column:1/-1;padding:32px">
+        <h3>Você ainda não tem metas</h3>
+        <p>Crie seus próprios objetivos e acompanhe suas conquistas.</p>
+      </article>
+    `;
+    return;
+  }
+
+  grid.innerHTML = profile.goals.map((goal, index) => {
+    const progress = goal.target > 0
+      ? clamp(goal.saved / goal.target * 100, 0, 100)
+      : 0;
+
+    const remaining = Math.max(0, goal.target - goal.saved);
+    const monthly = getPlan().saving;
+    const months = monthly > 0 ? Math.ceil(remaining / monthly) : null;
+
+    const estimate = remaining === 0
+      ? "Objetivo alcançado!"
+      : months
+        ? `Em cerca de ${months} ${months === 1 ? "mês" : "meses"}`
+        : "Defina quanto guardar";
+
+    const symbol = icons[goal.icon] || icons.star;
+
+    return `
+      <article class="panel goal-card" style="--tone:${goal.tone || "#ad8cff"}">
+        <div class="goal-top">
+          <span class="goal-symbol">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${symbol}</svg>
+          </span>
+          <button class="tiny-add" type="button" data-goal="${index}">＋ Registrar valor</button>
+        </div>
+
+        <h3>${escapeHtml(goal.name)}</h3>
+        <p>Um passo mais perto do que você quer.</p>
+
+        <div class="progress-track">
+          <span style="--width:${progress}%;--dot:${goal.tone || "#ad8cff"}"></span>
+        </div>
+
+        <div class="goal-numbers">
+          <span>${money(goal.saved)} guardados</span>
+          <strong>${Math.round(progress)}%</strong>
+        </div>
+
+        <div class="goal-foot">
+          <span>Faltam <strong>${money(remaining)}</strong></span>
+          <span>${estimate}</span>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="tiny-add" type="button" data-edit="${index}">✎ Editar</button>
+          <button class="tiny-add" type="button" data-adjust="${index}">↕ Ajustar valor</button>
+          <button class="tiny-add" type="button" data-delete="${index}">Excluir</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll("[data-goal]").forEach(button => {
+    button.addEventListener("click", () => addToGoal(Number(button.dataset.goal)));
+  });
+
+  grid.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.edit);
+      const goal = profile.goals[index];
+
+      const name = prompt("Nome da meta:", goal.name);
+      if (name === null || !name.trim()) return;
+
+      const targetText = prompt("Novo valor total da meta (R$):", goal.target);
+      if (targetText === null) return;
+
+      const target = Number(targetText.replace(",", "."));
+
+      if (!Number.isFinite(target) || target <= 0) {
+        showToast("Informe um valor válido.");
+        return;
+      }
+
+      goal.name = name.trim();
+      goal.target = target;
+
+      saveProfile();
+      renderGoals();
+      showToast("Meta atualizada!");
+    });
+  });
+
+  grid.querySelectorAll("[data-adjust]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.adjust);
+      const goal = profile.goals[index];
+
+      const savedText = prompt(
+        `Quanto você tem guardado atualmente para "${goal.name}"? (R$)`,
+        goal.saved
+      );
+
+      if (savedText === null) return;
+
+      const saved = Number(savedText.replace(",", "."));
+
+      if (!Number.isFinite(saved) || saved < 0) {
+        showToast("Informe um valor válido.");
+        return;
+      }
+
+      goal.saved = saved;
+      saveProfile();
+      renderGoals();
+      showToast("Valor guardado atualizado!");
+    });
+  });
+
+  grid.querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.delete);
+      const goal = profile.goals[index];
+
+      if (!confirm(`Deseja realmente excluir a meta "${goal.name}"?`)) return;
+
+      profile.goals.splice(index, 1);
+      saveProfile();
+      renderGoals();
+      showToast("Meta excluída.");
+    });
+  });
+}
     function escapeHtml(text) {
       return String(text).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
     }
@@ -1111,7 +1252,6 @@
       document.body.style.overflow = "";
       toggleBtn.textContent = "⛶ Abrir em tela cheia";
     }
-
     toggleBtn.addEventListener("click", () => {
       if (assistantSection.classList.contains("fullscreen-chat")) {
         closeFullscreenChat();
